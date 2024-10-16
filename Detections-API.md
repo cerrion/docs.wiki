@@ -34,37 +34,27 @@ Returns a list of detection events. Each event contains the following fields:
 #### Response Fields:
 
 - `event_id` (string): Unique identifier for the event.
-- `observation_id` (string): Observation ID related to the event.
-- `line_id` (string): Production line identifier.
-- `camera_id` (string): Camera identifier.
-- `detected_at` (string): The timestamp of when the event was detected (in UTC).
-- `duration_seconds` (float): Duration of the event in seconds.
+- `line_name` (string): Production line identifier.
 - `roi_name` (string): Region of interest where the event occurred.
-- `label` (string): Detailed or general label for the event.
+- `label_name` (string): Detailed or general label for the event.
+- `detected_at` (string): The timestamp of when the event was detected (in UTC).
+- `updated_at` (string): The timestamp of when the event was last updated (in UTC).
+- `duration_seconds` (float): Duration of the event in seconds.
+- `downtime_seconds` (float): Downtime duration of the event in seconds.
 
 #### Example Response:
 
 ```json
 [
   {
-    "event_id": "878e24eb-bd74-4a3b-b395-cfd8953e24c4",
-    "observation_id": "66fc2481164b61fb04c7b576",
-    "line_id": "L10",
-    "camera_id": "casone",
-    "detected_at": "2024-10-01T16:37:01+00:00",
-    "duration_seconds": 202.6,
-    "roi_name": "L10_6",
-    "label": "accumulation_in_mould"
-  },
-  {
-    "event_id": "7f99c334-d468-4cd9-ae95-205eb4a566e6",
-    "observation_id": "66fc306b164b61fb04c7b5a2",
-    "line_id": "L10",
-    "camera_id": "vorto",
-    "detected_at": "2024-10-01T17:24:57+00:00",
-    "duration_seconds": 22.08,
-    "roi_name": "L10_tunnel_entrance",
-    "label": "fallen_bottle_conveyor_only"
+    "event_id": "b42c96db-b1c5-44dd-b493-088fbfa68aa7",
+    "line_name": "C-2",
+    "roi_name": "C-2_7",
+    "label_name": "missing_bottles_in_pusher",
+    "detected_at": "2024-10-16T15:46:56+00:00",
+    "updated_at": "2024-10-16T15:47:54+00:00",
+    "duration_seconds": 32.8,
+    "downtime_seconds": 40.4
   }
 ]
 ```
@@ -78,4 +68,26 @@ If the `since` parameter is invalid, the API returns a `400` error:
   "code": 400,
   "message": "Invalid 'since' parameter"
 }
+```
+
+### `GET /api/v1/video`
+
+Retrieves a video of the detection event.
+
+### Request
+
+- **URL:** `/api/v1/video`
+- **Method:** `GET`
+- **Authentication:** Bearer token is required.
+
+#### Query Parameters:
+
+- `event_id` (required): The unique identifier of the event.
+
+#### Example Request:
+
+```bash
+curl 'https://YOUR-PROJECT.cerrion.com/api/v1/video?event_id=b42c96db-b1c5-44dd-b493-088fbfa68aa7' \
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN'
+  --output video.mp4
 ```
