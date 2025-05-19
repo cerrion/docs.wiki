@@ -23,7 +23,7 @@ Retrieves a list of detection events for a given project. Optionally, results ca
 #### Example Request:
 
 ```bash
-curl 'https://YOUR-PROJECT.cerrion.com/api/v1/detections?since=2024-10-01T00:00:00Z' \
+curl 'https://YOUR-PROJECT.cerrion.com/api/v1/detections?since=2025-05-10T00:00:00Z' \
   -H 'Authorization: Bearer YOUR_ACCESS_TOKEN'
 ```
 
