@@ -36,7 +36,9 @@ Returns a list of detection events. Each event contains the following fields:
 - `event_id` (string): Unique identifier for the event.
 - `line_name` (string): Production line identifier.
 - `roi_name` (string): Region of interest where the event occurred.
+- `roi_title` (string): Title of the region of interest.
 - `label_name` (string): Detailed or general label for the event.
+- `label_title` (string): Title of the label, same as on dashboard.
 - `detected_at` (string): The timestamp of when the event was detected (in UTC).
 - `updated_at` (string): The timestamp of when the event was last updated (in UTC).
 - `duration_seconds` (float): Duration of the event in seconds.
@@ -50,7 +52,9 @@ Returns a list of detection events. Each event contains the following fields:
     "event_id": "b42c96db-b1c5-44dd-b493-088fbfa68aa7",
     "line_name": "C-2",
     "roi_name": "C-2_7",
+    "roi_title": "Section 7",
     "label_name": "missing_bottles_in_pusher",
+    "label_title": "Missing Bottles",
     "detected_at": "2024-10-16T15:46:56+00:00",
     "updated_at": "2024-10-16T15:47:54+00:00",
     "duration_seconds": 32.8,
