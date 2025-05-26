@@ -32,7 +32,7 @@ Example:
 
 | Name    | Type   | Required | Description                                                        |
 |---------|--------|----------|--------------------------------------------------------------------|
-| since   | string | No       | ISO 8601 UTC timestamp. Returns events detected at or after this time.  |
+| since   | string | Yes      | ISO 8601 UTC timestamp. Returns events detected at or after this time.  |
 
 #### Example Request
 
