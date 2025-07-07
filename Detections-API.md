@@ -19,6 +19,7 @@ Retrieves a list of detection events for a given project. Optionally, results ca
 #### Query Parameters:
 
 - `since` (optional): A timestamp in ISO 8601 format to filter events created after the specified date. If not provided, events from the last 10 days will be returned.
+- `updated_at` (optional): A timestamp in ISO 8601 format to filter events updated after the specified date.
 
 #### Example Request:
 
@@ -37,6 +38,7 @@ Returns a list of detection events. Each event contains the following fields:
 - `line_name` (string): Production line identifier.
 - `roi_name` (string): Region of interest where the event occurred.
 - `roi_title` (string): Title of the region of interest.
+- `roi_api_name` (string): Custom API name of the region of interest.
 - `label_name` (string): Detailed or general label for the event.
 - `label_title` (string): Title of the label, same as on dashboard.
 - `detected_at` (string): The timestamp of when the event was detected (in UTC).
