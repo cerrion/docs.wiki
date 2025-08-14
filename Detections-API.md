@@ -94,6 +94,6 @@ Retrieves a video of the detection event.
 
 ```bash
 curl 'https://YOUR-PROJECT.cerrion.com/api/v1/video?event_id=b42c96db-b1c5-44dd-b493-088fbfa68aa7' \
-  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN'
+  -H 'Authorization: Bearer YOUR_ACCESS_TOKEN' \
   --output video.mp4
 ```
