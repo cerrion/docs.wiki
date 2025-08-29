@@ -30,9 +30,10 @@ Example:
 
 ### Parameters
 
-| Name    | Type   | Required | Description                                                        |
-|---------|--------|----------|--------------------------------------------------------------------|
-| since   | string | Yes      | ISO 8601 UTC timestamp. Returns events detected at or after this time.  |
+| Name      | Type   | Required | Description                                                            |
+|-----------|--------|----------|------------------------------------------------------------------------|
+| since     | string | Yes      | ISO 8601 UTC timestamp. Returns events detected at or after this time. |
+| update_at | string | No       | ISO 8601 UTC timestamp. Returns events updated at or after this time   |
 
 #### Example Request
 
@@ -52,20 +53,20 @@ A successful response returns an **array of downtime events** (JSON).
 ```json
 [
   {
-    "event_id": "702a81f9-f7ab-41af-b63e-04564257dc2s",
-    "line_name": "L25",
-    "roi_name": "L25_2",
-    "detected_at": "2025-05-22T00:01:09+00:00",
-    "updated_at": "2025-05-22T00:16:19+00:00",
-    "downtime_seconds": 68.0
-  },
-  {
-    "event_id": "f8d142a2-5abb-4b0e-bbf4-e9fbaf13978k",
+    "event_id": "98d2a7eb-afa3-496a-b9ea-a14cd49cc7c0",
     "line_name": "L21",
-    "roi_name": "L21_4",
-    "detected_at": "2025-05-22T00:01:35+00:00",
-    "updated_at": "2025-05-22T00:17:16+00:00",
-    "downtime_seconds": 23.67
+    "roi_name": "L21_3",
+    "roi_title": "Stanice 3",
+    "roi_api_name": "L21_3",
+    "detected_at": "2025-08-29T14:32:37+00:00",
+    "updated_at": "2025-08-29T14:32:59+00:00",
+    "downtime_seconds": 8.2,
+    "downtime_reason": [
+      {
+        "label_name": "operator_resolving_anomaly",
+        "duration_seconds": 8.2
+      }
+    ]
   }
 ]
 ```
@@ -74,17 +75,28 @@ A successful response returns an **array of downtime events** (JSON).
 
 ## Fields
 
-| Field            | Type    | Description                                                                  |
-|------------------|---------|------------------------------------------------------------------------------|
-| event_id         | string  | Unique identifier for the downtime event.                                     |
-| line_name        | string  | Name of the production line.                                                  |
-| roi_name         | string  | Name of the region of interest (ROI) where the downtime was detected.         |
-| detected_at      | string  | ISO 8601 UTC timestamp when the downtime started.                             |
-| updated_at       | string  | ISO 8601 UTC timestamp when the downtime event was last updated.              |
-| downtime_seconds | float   | Duration of the downtime event, in seconds.                                   |
+| Field            | Type              | Description                                                                     |
+|------------------|-------------------|---------------------------------------------------------------------------------|
+| event_id         | string            | Unique identifier for the downtime event.                                       |
+| line_name        | string            | Name of the production line.                                                    |
+| roi_name         | string            | Technical name of the region of interest (ROI) where the downtime was detected. |
+| roi_title        | string            | Human-readable title of the ROI.                                                |
+| roi_api_name     | string            | API-friendly ROI identifier; may be empty.                                      |
+| detected_at      | string (ISO 8601) | Timestamp when the downtime started.                                            |
+| updated_at       | string (ISO 8601) | Timestamp when the downtime event was last updated.                             |
+| downtime_seconds | float             | Total duration of the downtime event in seconds.                                |
+| downtime_reason  | array<object>     | Breakdown of the downtime by reason labels for this event.                      |
+
+### Downtime Reason object
+
+| Field            | Type   | Description                                        |
+|------------------|--------|----------------------------------------------------|
+| label_name       | string | Reason label identifier.                           |
+| duration_seconds | float  | Portion of the downtime in seconds for this label. |
 
 ---
 
 ## Changelog
 
+- **2025-08-29** – Updated response format: added roi_title, roi_api_name, and downtime_reason; clarified presence of updated_at.
 - **2025-05-26** – Initial documentation.
