@@ -61,6 +61,7 @@ represents "a decision to activate," not "a successful trigger."
 | `TriggerId`      | String | Rule (trigger) that matched                  |
 | `ActivationType` | String | Device activation category                   |
 | `LineId`         | String | Production line                              |
+| `CameraId`       | String | Camera that produced the originating frame   |
 | `EventId`        | String | Originating anomaly's event ID               |
 | `LabelName`      | String | Originating anomaly's label                  |
 | `RoiName`        | String | Originating anomaly's ROI                    |
