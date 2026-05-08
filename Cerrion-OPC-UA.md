@@ -13,8 +13,11 @@ SCADA systems, custom scripts).
 ```
 Objects
 ├── Anomaly                     ← event source
-│   └── CountsLast5m            ← rolling count variables, one per (label, ROI)
-│       ├── <label>|<roi>  : UInt32
+│   ├── CountsLast5m            ← rolling count variables, one per (label, ROI)
+│   │   ├── <label>|<roi>  : UInt32
+│   │   └── ...
+│   └── Active                  ← live boolean variables, one per (label, ROI)
+│       ├── <label>|<roi>  : Boolean
 │       └── ...
 └── Activation                  ← event source
 ```
@@ -26,10 +29,15 @@ the standard fields (`EventId`, `EventType`, `SourceNode`, `Time`,
 `Message`, `Severity`, ...) are always present in addition to the
 custom fields listed below.
 
-### `Anomaly` — one event per anomaly received from perception
+Only customer-visible anomalies produce OPC UA events and variables.
+Hidden labels and labels not configured as customer-visible are filtered
+out before reaching the OPC UA layer.
 
-Fired on every Kafka message Watchtower consumes, once per anomaly in the
-message. Fires regardless of whether any device activation is triggered.
+### `Anomaly` — one event per customer-visible anomaly received from perception
+
+Fired on every Kafka message Watchtower consumes, once per customer-visible
+anomaly in the message. Fires regardless of whether any device activation
+is triggered.
 
 | Field       | Type     | Description                                          |
 |-------------|----------|------------------------------------------------------|
@@ -71,3 +79,21 @@ received for that pair in the **trailing 5-minute window**.
   once created.
 
 Read a single value or subscribe to data changes.
+
+## Active anomaly flags
+
+Under `Objects/Anomaly/Active/` there is one `Boolean` variable per
+`(LabelName, RoiName)` pair that has been observed, named
+`<label>|<roi>`. The value is `True` while an anomaly of that
+`(label, ROI)` pair is currently happening, `False` otherwise.
+
+- Nodes appear the first time a pair is seen — they do not exist upfront.
+- A pair is considered active while it keeps receiving `Anomaly` events.
+  The flag flips back to `False` ~5 seconds after the last event for
+  that pair (checked every 1 second).
+- Nodes persist (at value `False`) for the lifetime of the Watchtower
+  process once created.
+
+Read a single value or subscribe to data changes. Useful for clients that
+want a simple "is anomaly X happening right now?" signal without
+consuming the event stream.
