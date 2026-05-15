@@ -30,6 +30,7 @@ These cloud-hosted APIs are used for higher-level analytics and business workflo
 
 Each API has its own page with details about available endpoints, request/response formats, and examples:
 
+- [API-Authentication.md](/cerrion/docs/wiki/API-Authentication) — Request and use the Bearer token required for REST access
 - [Cerrion-OPC-UA.md](/cerrion/docs/wiki/Cerrion-OPC-UA) — OPC UA API details
 - [Count-and-downtime-MQTT-API.md](/cerrion/docs/wiki/Count-and-downtime-MQTT-API) — MQTT API details
 - [Detections-API.md](/cerrion/docs/wiki/Detections-API) — Detections Cloud API details

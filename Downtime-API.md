@@ -18,6 +18,7 @@ https://YOUR-PROJECT.cerrion.com
 ## Authentication
 
 All requests **must** include a valid Bearer token in the `Authorization` header.
+See [API Authentication](/cerrion/docs/wiki/API-Authentication) for details on requesting, using, and rotating your token.
 
 Example:
 ```

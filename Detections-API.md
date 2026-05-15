@@ -4,6 +4,11 @@
 
 This API provides access to detection events. The endpoint retrieves detection events provided by Cerrion. Users can filter events by a timestamp.
 
+## Authentication
+
+This API requires a valid Bearer token in the `Authorization` header for every request.
+See [API Authentication](/cerrion/docs/wiki/API-Authentication) for how to request and use your token.
+
 ## Endpoint
 
 ### `GET /api/v1/detections`
