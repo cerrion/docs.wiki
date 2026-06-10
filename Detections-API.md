@@ -50,6 +50,21 @@ Returns a list of detection events. Each event contains the following fields:
 - `updated_at` (string): The timestamp of when the event was last updated (in UTC).
 - `duration_seconds` (float): Duration of the event in seconds.
 - `downtime_seconds` (float): Downtime duration of the event in seconds.
+- `feedback` (object): Latest feedback given to the event from the dashboard.
+- `activations` (array<object>): List of automated actions performed for this event.
+- `viewed` (bool): `true` if the event was opened in the dashboard.
+
+#### Feedback object
+
+- status (string): Either 'positive' or 'negative'.
+- problems: (array<string>): list of problems added to the feedback.
+- comment (string): Comment added to the feedback.
+
+#### Activation object
+
+- status (WatchtowerActivationStatus): One of "success", "failure", or "unknown".
+- automation_title (string): Name of the automation that resulted in this action.
+- action_title (string): Name of the action.
 
 #### Example Response:
 
