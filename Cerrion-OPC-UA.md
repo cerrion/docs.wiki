@@ -39,15 +39,10 @@ the standard fields (`EventId`, `EventType`, `SourceNode`, `Time`,
 `Message`, `Severity`, ...) are always present in addition to the
 custom fields listed below.
 
-Only customer-visible anomalies produce OPC UA events and variables.
-Hidden labels and labels not configured as customer-visible are filtered
-out before reaching the OPC UA layer.
+### `Anomaly` — one event per anomaly received from perception
 
-### `Anomaly` — one event per customer-visible anomaly received from perception
-
-Fired on every Kafka message Watchtower consumes, once per customer-visible
-anomaly in the message. Fires regardless of whether any device activation
-is triggered.
+Fired on every Kafka message Watchtower consumes, once per.
+Fires regardless of whether any device activation is triggered.
 
 | Field       | Type     | Description                                          |
 |-------------|----------|------------------------------------------------------|
