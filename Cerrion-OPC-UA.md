@@ -13,14 +13,24 @@ SCADA systems, custom scripts).
 ```
 Objects
 ├── Anomaly                     ← event source
-│   ├── CountsLast5m            ← rolling count variables, one per (label, ROI)
+│   ├── CountsLast5m            ← anomaly-count variables, one per (label, ROI)
 │   │   ├── <label>|<roi>  : UInt32
 │   │   └── ...
 │   └── Active                  ← live boolean variables, one per (label, ROI)
 │       ├── <label>|<roi>  : Boolean
 │       └── ...
-└── Activation                  ← event source
+├── Activation                  ← event source
+├── Objects                     ← container
+│   └── CountsLast5m            ← object-count variables, one per (label, ROI)
+│       ├── <label>|<roi>  : UInt32
+│       └── ...
+└── Lines                       ← container
+    └── <line_id>
+        └── Enabled        : Boolean (writeable)
 ```
+
+Variable nodes are named `<label>|<roi>`. A missing label or ROI is
+rendered as `<unknown>` (e.g. `operator_resolving_anomaly|<unknown>`).
 
 ## Events
 
@@ -66,18 +76,57 @@ represents "a decision to activate," not "a successful trigger."
 | `LabelName`      | String | Originating anomaly's label                  |
 | `RoiName`        | String | Originating anomaly's ROI                    |
 
-## Rolling anomaly counts
+## Anomaly counts
 
 Under `Objects/Anomaly/CountsLast5m/` there is one `UInt32` variable per
 `(LabelName, RoiName)` pair that has been observed, named
-`<label>|<roi>`. Each variable holds the number of `Anomaly` events
-received for that pair in the **trailing 5-minute window**.
+`<label>|<roi>`. Each variable holds the number of **distinct anomalies**
+(counted by `EventId`) seen for that pair in one **tumbling 5-minute
+window**.
 
-- Nodes appear the first time a pair is seen — they do not exist upfront.
-- Values decay automatically: a pair that stops appearing will drop to
-  `0` within ~30 seconds of its last event aging out of the window.
-- Nodes persist (at value `0`) for the lifetime of the Watchtower process
-  once created.
+Window semantics (this is a fixed window, not a trailing one):
+
+- Buckets are aligned to wall-clock multiples of 5 minutes
+  (`floor(epoch_seconds / 300)`). They do not slide with "now".
+- A bucket's count is published only once it **closes** — i.e. after the
+  bucket end plus a ~1-second grace. A publish ticker runs every second,
+  so the value updates promptly at each 5-minute boundary.
+- Between boundaries the node holds the last closed bucket's value; it
+  does **not** update live as anomalies arrive. Expect the value to step
+  at each boundary, not decay continuously.
+- An anomaly whose `[StartTime, EndTime]` spans multiple buckets is
+  counted once in **every** bucket it overlaps.
+- The bucket in progress when Watchtower starts never publishes a partial
+  count.
+- Nodes appear the first time a pair is seen — they do not exist upfront —
+  and persist (dropping to `0` on a window with no anomalies) for the
+  lifetime of the Watchtower process.
+
+Counter state is persisted across restarts, so closed-bucket values
+survive a Watchtower restart.
+
+Read a single value or subscribe to data changes.
+
+## Object counts
+
+Under `Objects/Objects/CountsLast5m/` there is one `UInt32` variable per
+`(LabelName, RoiName)` pair, named `<label>|<roi>`. Each variable holds
+the number of **objects** counted for that pair in one **tumbling
+5-minute window**, using the same window semantics as the anomaly counts
+above (fixed 5-minute buckets, published on close).
+
+Object counts come from each anomaly's cumulative `object_count`
+(reported in event metadata). Watchtower tracks the per-event baseline and
+sums only the **increments** into the window:
+
+- The first observation of an `EventId` sets its baseline and contributes
+  `0`; later observations add `max(0, object_count - baseline)`.
+- This makes the window value the total number of new objects counted
+  during that window, not a running cumulative total.
+- Anomalies that carry no `object_count` are ignored here (they still
+  count toward the anomaly counts).
+- Per-event baselines are dropped once their event has been idle for ~2
+  buckets, keeping persisted state bounded.
 
 Read a single value or subscribe to data changes.
 
@@ -98,3 +147,22 @@ Under `Objects/Anomaly/Active/` there is one `Boolean` variable per
 Read a single value or subscribe to data changes. Useful for clients that
 want a simple "is anomaly X happening right now?" signal without
 consuming the event stream.
+
+## Line enable flags (writeable)
+
+Under `Lines/` there is one object per production line, named by its
+`LineId`, each holding a single **writeable** `Boolean` variable
+`Enabled`. This is the one **inbound** node group: a client (PLC/SCADA)
+writes it to tell Watchtower whether a line is currently running.
+
+- `Enabled = True` means the line is active; `False` pauses Watchtower's
+  processing/triggering for that line.
+- The value seeds from the last persisted state for the line and defaults
+  to `True` (enabled) for a line that has none.
+- A client write is applied straight into Watchtower's shared state. The
+  initial subscription sample asyncua emits at subscribe time is ignored;
+  every later write — including writing the same value again — is applied.
+- Line nodes are created at startup for known lines and added as new lines
+  appear; they are not removed while the process runs.
+
+Write a value or subscribe to data changes.
