@@ -13,151 +13,71 @@ SCADA systems, custom scripts).
 ```
 Objects
 ├── Anomaly                     ← event source
-│   ├── CountsLast5m            ← anomaly-count variables, one per (label, ROI)
-│   │   ├── <label>|<roi>  : UInt32
-│   │   └── ...
-│   └── Active                  ← live boolean variables, one per (label, ROI)
-│       ├── <label>|<roi>  : Boolean
-│       └── ...
+│   ├── CountsLast5m/<label>|<roi>  : UInt32   anomalies per 5-min window
+│   └── Active/<label>|<roi>        : Boolean  anomaly happening right now
 ├── Activation                  ← event source
-├── Objects                     ← container
-│   └── CountsLast5m            ← object-count variables, one per (label, ROI)
-│       ├── <label>|<roi>  : UInt32
-│       └── ...
-└── Lines                       ← container
-    └── <line_id>
-        └── Enabled        : Boolean (writeable)
+├── Objects
+│   └── CountsLast5m/<label>|<roi>  : UInt32   objects per 5-min window
+└── Lines
+    └── <line_id>/Enabled       : Boolean (writeable)  line running?
 ```
 
-Variable nodes are named `<label>|<roi>`. A missing label or ROI is
-rendered as `<unknown>` (e.g. `operator_resolving_anomaly|<unknown>`).
+Count and flag variables are named `<label>|<roi>`. A missing label or ROI
+shows as `<unknown>`. Nodes appear the first time their pair is seen and
+stay for the rest of the session.
 
 ## Events
 
-Two custom event types are emitted. Both inherit from `BaseEventType`, so
-the standard fields (`EventId`, `EventType`, `SourceNode`, `Time`,
-`Message`, `Severity`, ...) are always present in addition to the
-custom fields listed below.
+Two event types are emitted, both inheriting `BaseEventType` (so standard
+fields like `EventId`, `Time`, `Message`, `Severity` are always present).
+Subscribe to events on the matching source object.
 
-### `Anomaly` — one event per anomaly received from perception
-
-Fired on every Kafka message Watchtower consumes, once per.
-Fires regardless of whether any device activation is triggered.
+### `Anomaly` — one per anomaly detected
 
 | Field       | Type     | Description                                          |
 |-------------|----------|------------------------------------------------------|
-| `EventId`   | String   | Stable identifier of the anomaly event               |
+| `EventId`   | String   | Stable identifier of the anomaly                     |
 | `LabelName` | String   | Classifier label (e.g. `operator_resolving_anomaly`) |
-| `RoiName`   | String   | Region of interest the anomaly was detected in       |
+| `RoiName`   | String   | Region of interest                                   |
 | `LineId`    | String   | Production line                                      |
 | `CameraId`  | String   | Camera that produced the frame                       |
 | `StartTime` | DateTime | Anomaly start (UTC)                                  |
 | `EndTime`   | DateTime | Anomaly end (UTC)                                    |
 
-### `Activation` — one event per device activation decision
+### `Activation` — one per device activation decision
 
-Fired when Watchtower decides to activate a device in response to an
-anomaly. Fires before the device is actually triggered, so the event
-represents "a decision to activate," not "a successful trigger."
+| Field            | Type   | Description                        |
+|------------------|--------|------------------------------------|
+| `DeviceId`       | String | Target device                      |
+| `TriggerId`      | String | Rule that matched                  |
+| `ActivationType` | String | Device activation category         |
+| `LineId`         | String | Production line                    |
+| `CameraId`       | String | Camera                             |
+| `EventId`        | String | Originating anomaly's event ID     |
+| `LabelName`      | String | Originating anomaly's label        |
+| `RoiName`        | String | Originating anomaly's ROI          |
 
-| Field            | Type   | Description                                  |
-|------------------|--------|----------------------------------------------|
-| `DeviceId`       | String | Target device identifier                     |
-| `TriggerId`      | String | Rule (trigger) that matched                  |
-| `ActivationType` | String | Device activation category                   |
-| `LineId`         | String | Production line                              |
-| `CameraId`       | String | Camera that produced the originating frame   |
-| `EventId`        | String | Originating anomaly's event ID               |
-| `LabelName`      | String | Originating anomaly's label                  |
-| `RoiName`        | String | Originating anomaly's ROI                    |
+## Counts (5-minute windows)
 
-## Anomaly counts
+`Anomaly/CountsLast5m/<label>|<roi>` holds the number of anomalies for that
+pair in a 5-minute window; `Objects/CountsLast5m/<label>|<roi>` holds the
+number of objects counted for that pair in the same window.
 
-Under `Objects/Anomaly/CountsLast5m/` there is one `UInt32` variable per
-`(LabelName, RoiName)` pair that has been observed, named
-`<label>|<roi>`. Each variable holds the number of **distinct anomalies**
-(counted by `EventId`) seen for that pair in one **tumbling 5-minute
-window**.
-
-Window semantics (this is a fixed window, not a trailing one):
-
-- Buckets are aligned to wall-clock multiples of 5 minutes
-  (`floor(epoch_seconds / 300)`). They do not slide with "now".
-- A bucket's count is published only once it **closes** — i.e. after the
-  bucket end plus a ~1-second grace. A publish ticker runs every second,
-  so the value updates promptly at each 5-minute boundary.
-- Between boundaries the node holds the last closed bucket's value; it
-  does **not** update live as anomalies arrive. Expect the value to step
-  at each boundary, not decay continuously.
-- An anomaly whose `[StartTime, EndTime]` spans multiple buckets is
-  counted once in **every** bucket it overlaps.
-- The bucket in progress when Watchtower starts never publishes a partial
-  count.
-- Nodes appear the first time a pair is seen — they do not exist upfront —
-  and persist (dropping to `0` on a window with no anomalies) for the
-  lifetime of the Watchtower process.
-
-Counter state is persisted across restarts, so closed-bucket values
-survive a Watchtower restart.
-
-Read a single value or subscribe to data changes.
-
-## Object counts
-
-Under `Objects/Objects/CountsLast5m/` there is one `UInt32` variable per
-`(LabelName, RoiName)` pair, named `<label>|<roi>`. Each variable holds
-the number of **objects** counted for that pair in one **tumbling
-5-minute window**, using the same window semantics as the anomaly counts
-above (fixed 5-minute buckets, published on close).
-
-Object counts come from each anomaly's cumulative `object_count`
-(reported in event metadata). Watchtower tracks the per-event baseline and
-sums only the **increments** into the window:
-
-- The first observation of an `EventId` sets its baseline and contributes
-  `0`; later observations add `max(0, object_count - baseline)`.
-- This makes the window value the total number of new objects counted
-  during that window, not a running cumulative total.
-- Anomalies that carry no `object_count` are ignored here (they still
-  count toward the anomaly counts).
-- Per-event baselines are dropped once their event has been idle for ~2
-  buckets, keeping persisted state bounded.
-
-Read a single value or subscribe to data changes.
+Windows are fixed 5-minute blocks aligned to the clock (not a sliding
+window). Each value updates once at the end of its window and stays put
+until the next boundary — expect it to step every 5 minutes, not change
+continuously. Read once or subscribe to data changes.
 
 ## Active anomaly flags
 
-Under `Objects/Anomaly/Active/` there is one `Boolean` variable per
-`(LabelName, RoiName)` pair that has been observed, named
-`<label>|<roi>`. The value is `True` while an anomaly of that
-`(label, ROI)` pair is currently happening, `False` otherwise.
-
-- Nodes appear the first time a pair is seen — they do not exist upfront.
-- A pair is considered active while it keeps receiving `Anomaly` events.
-  The flag flips back to `False` ~5 seconds after the last event for
-  that pair (checked every 1 second).
-- Nodes persist (at value `False`) for the lifetime of the Watchtower
-  process once created.
-
-Read a single value or subscribe to data changes. Useful for clients that
-want a simple "is anomaly X happening right now?" signal without
-consuming the event stream.
+`Anomaly/Active/<label>|<roi>` is `True` while an anomaly of that pair is
+happening and flips back to `False` about 5 seconds after the last sighting.
+A simple "is anomaly X happening right now?" signal without consuming the
+event stream.
 
 ## Line enable flags (writeable)
 
-Under `Lines/` there is one object per production line, named by its
-`LineId`, each holding a single **writeable** `Boolean` variable
-`Enabled`. This is the one **inbound** node group: a client (PLC/SCADA)
-writes it to tell Watchtower whether a line is currently running.
-
-- `Enabled = True` means the line is active; `False` pauses Watchtower's
-  processing/triggering for that line.
-- The value seeds from the last persisted state for the line and defaults
-  to `True` (enabled) for a line that has none.
-- A client write is applied straight into Watchtower's shared state. The
-  initial subscription sample asyncua emits at subscribe time is ignored;
-  every later write — including writing the same value again — is applied.
-- Line nodes are created at startup for known lines and added as new lines
-  appear; they are not removed while the process runs.
-
-Write a value or subscribe to data changes.
+`Lines/<line_id>/Enabled` is a writeable Boolean telling Watchtower whether a
+line is running. Write `True` to enable a line, `False` to pause Watchtower's
+processing for it. This is the only inbound node — a PLC/SCADA client writes
+it; Watchtower applies the new value immediately. Lines default to enabled.
