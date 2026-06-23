@@ -62,7 +62,7 @@ Returns a list of detection events. Each event contains the following fields:
 
 #### Activation object
 
-- status (WatchtowerActivationStatus): One of "success", "failure", or "unknown".
+- status (string): One of "success", "failure", or "unknown".
 - automation_title (string): Name of the automation that resulted in this action.
 - action_title (string): Name of the action.
 
