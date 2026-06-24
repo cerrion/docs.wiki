@@ -34,15 +34,15 @@ Returns a list of detection alert entries. Each alert entry contains the followi
 
 - `id` (string): Unique identifier for the alert entry.
 - `config_id` (string): Unique identifier for the configuration for this entry.
-- `created_at` (string): The timestamp of when the event was detected (in UTC).
-- `updated_at` (string): The timestamp of when the event was last updated (in UTC).
+- `created_at` (string): The timestamp of when the entry was created (in UTC).
+- `updated_at` (string): The timestamp of when the entry was last updated (in UTC).
 - `title` (string): The title of the configuration for this entry.
-- `acted_at` (string | null): The timestamp at which an action was taken (in UTC).
+- `acted_at` (string | null): The timestamp at which an action was taken (in UTC), if any.
 - `action_taken`: (string | null): The action taken.
-- `root_cause_set_at` (string | null): The timestamp at which a root cause was set (in UTC).
+- `root_cause_set_at` (string | null): The timestamp at which a root cause was set (in UTC), if any.
 - `root_cause` (string | null): The root cause that was set.
-- `viewed_at` (string | null): The first timestamp at which the alert was opened on the dashboard (in UTC).
-- `acknowledged_at` (string | null): The first timestamp at which the alert was acknowledged according to its acknowledgement mechanism (in UTC).
+- `viewed_at` (string | null): The first timestamp at which the alert was first opened on the dashboard (in UTC).
+- `acknowledged_at` (string | null): The timestamp at which the alert was first acknowledged according to its acknowledgement mechanism (in UTC).
 - `dismissed_at` (string | null): The first timestamp at which the alert was dismissed (in UTC).
 - `events` (array<Detection>): Detections as defined in [Detections API](./Detections-API.md)
 
