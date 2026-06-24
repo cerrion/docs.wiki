@@ -22,6 +22,10 @@ These cloud-hosted APIs are used for higher-level analytics and business workflo
   - Offers event and anomaly detection data produced by the cloud service.
   - Use it to retrieve detection summaries, timestamps, categories, and related metadata.
 
+- **[Alerts API](/cerrion/docs/wiki/Alerts-API)**
+  - Offers alerts data, containing detections that occur multiple times within a time window.
+  - Use it to retrieve alerts data, configurations, timestamps, and actions taken.
+
 - **[Downtime API](/cerrion/docs/wiki/Downtime-API)**
   - Provides access to equipment downtime records and analysis.
   - Designed to support production performance monitoring, root cause analysis, and reporting.
@@ -34,6 +38,7 @@ Each API has its own page with details about available endpoints, request/respon
 - [Cerrion-OPC-UA.md](/cerrion/docs/wiki/Cerrion-OPC-UA) — OPC UA API details
 - [Count-and-downtime-MQTT-API.md](/cerrion/docs/wiki/Count-and-downtime-MQTT-API) — MQTT API details
 - [Detections-API.md](/cerrion/docs/wiki/Detections-API) — Detections Cloud API details
+- [Alerts-API.md](/cerrion/docs/wiki/Alerts-API) — Alerts API details
 - [Downtime-API.md](/cerrion/docs/wiki/Downtime-API) — Downtime Cloud API details
 
 If you need a quick overview of the services installed on edge versus cloud, start with the sections above and then open the corresponding API page for implementation details.
