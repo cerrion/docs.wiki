@@ -44,7 +44,7 @@ Returns a list of detection alert entries. Each alert entry contains the followi
 - `viewed_at` (`string | null`): The first timestamp at which the alert was first opened on the dashboard (in UTC).
 - `acknowledged_at` (`string | null`): The timestamp at which the alert was first acknowledged according to its acknowledgement mechanism (in UTC).
 - `dismissed_at` (`string | null`): The first timestamp at which the alert was dismissed (in UTC).
-- `events` (`array<Detection>`): Detections as defined in [Detections API](./Detections-API.md)
+- `events` (`array<Detection>`): Detections as defined in [Detections API](/cerrion/docs/wiki/Detections-API)
 
 ##### Error Response
 
