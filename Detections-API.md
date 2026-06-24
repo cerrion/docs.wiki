@@ -56,15 +56,15 @@ Returns a list of detection events. Each event contains the following fields:
 
 #### Feedback object
 
-- status (string): Either 'positive' or 'negative'.
-- problems: (array<string>): list of problems added to the feedback.
-- comment (string): Comment added to the feedback.
+- `status` (string): Either 'positive' or 'negative'.
+- `problems`: (array<string>): list of problems added to the feedback.
+- `comment` (string): Comment added to the feedback.
 
 #### Activation object
 
-- status (string): One of "success", "failure", or "unknown".
-- automation_title (string): Name of the automation that resulted in this action.
-- action_title (string): Name of the action.
+- `status` (string): One of "success", "failure", or "unknown".
+- `automation_title` (string): Name of the automation that resulted in this action.
+- `action_title` (string): Name of the action.
 
 #### Example Response:
 
