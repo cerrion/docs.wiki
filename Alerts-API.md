@@ -103,7 +103,3 @@ Returns a list of detection alert configs. Each alert config contains the follow
 
 - `name` (`string`): Name for this type of detection.
 - `title` (`string`): Title for this type of detection.
-
-##### Error Response
-
-If the `since` parameter is invalid, the API returns a `400` error.
